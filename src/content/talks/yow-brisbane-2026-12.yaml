@@ -12,6 +12,7 @@ sources: {}
 deck_file: rethinking-observability-as-a-platform-product-2026-12.pdf
 deck_size_mb: 9.8
 deck_cover: rethinking-observability-as-a-platform-product-2026-12.jpg
+demo_url: https://github.com/dash0hq/otel-platform-demo
 abstract: |-
   Many organizations still treat observability as a tooling decision: select a vendor, deploy agents, and expect insight to follow. Yet teams continue to struggle with fragmented signals, rising complexity, and slow incident response. The real issue is rarely the tool itself - it’s the absence of a shared foundation and a coherent product experience.
 
