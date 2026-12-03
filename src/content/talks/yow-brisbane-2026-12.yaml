@@ -10,7 +10,7 @@ tags: []
 featured: false
 sources: {}
 deck_file: rethinking-observability-as-a-platform-product-2026-12.pdf
-deck_size_mb: 9.8
+deck_size_mb: 8.0
 deck_cover: rethinking-observability-as-a-platform-product-2026-12.jpg
 demo_url: https://github.com/dash0hq/otel-platform-demo
 abstract: |-
