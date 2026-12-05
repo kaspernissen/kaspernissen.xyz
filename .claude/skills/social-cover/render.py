@@ -47,6 +47,19 @@ PRESETS = {
 }
 
 
+CENTRE_LOGO_JS = """
+() => {
+  const logo = document.getElementById('logo');
+  const fig = document.querySelector('#mascot img, #photo img, #mascot, #photo');
+  if (!logo || !fig) return;
+  const r = fig.getBoundingClientRect();
+  const w = logo.getBoundingClientRect().width;
+  const left = Math.max(0, Math.min(window.innerWidth - w, r.left + r.width / 2 - w / 2));
+  logo.style.right = 'auto';
+  logo.style.left = left + 'px';
+}
+"""
+
 # Shrinks the headline until it fits its box in both directions. Chips are
 # nowrap, so an over-long chip shows up as overflowing width and is caught here
 # rather than breaking across lines.
@@ -183,8 +196,14 @@ def parse_headline(text):
     out.append(html.escape(text[i:]))
     if n == 0:
         print("note: no {chips} in the headline — it will render as plain text", file=sys.stderr)
-    # A literal \n in the headline forces a line break.
-    return "".join(out).replace("\\n", "<br>")
+    # A literal \n in the headline forces a line break. With explicit breaks
+    # the author has chosen the lines, so each is kept whole (nowrap) and the
+    # auto-fit shrinks the type until the longest one fits, instead of
+    # text-wrap: balance re-breaking them.
+    joined = "".join(out)
+    if "\\n" not in joined:
+        return joined
+    return "<br>".join(f'<span style="white-space:nowrap">{line}</span>' for line in joined.split("\\n"))
 
 
 def decor(rng, w, h, pad):
@@ -292,7 +311,7 @@ def build_html(args, p):
         "__LOGOHTML__": f'<img id="logo" class="{logo_cls}" src="{data_uri(args.logo)}" alt="" />' if args.logo and args.logo_pos == "copy" else "",
         # Top-right corner, opposite the copy: frees the headline column and
         # sits above the mascot, which is anchored to the bottom edge.
-        "__CORNERLOGO__": f'<img id="logo" class="corner {logo_cls}" src="{data_uri(args.logo)}" alt="" />' if args.logo and args.logo_pos == "corner" else "",
+        "__CORNERLOGO__": f'<img id="logo" class="corner {logo_cls}" src="{data_uri(args.logo)}" alt="" />' if args.logo and args.logo_pos in ("corner", "mascot") else "",
         "__PADR__": pad,
         # A second, smaller logo under the corner logo (e.g. the host event), in its own colours.
         "__LOGO2HTML__": f'<img id="logo2" src="{data_uri(args.logo2)}" alt="" />' if args.logo2 else "",
@@ -339,8 +358,8 @@ def main():
     ap.add_argument("--logo-colour", action="store_true",
                     help="keep the logo's own colours instead of flattening it to white; "
                          "pass a variant made for dark grounds")
-    ap.add_argument("--logo-pos", choices=["copy", "corner"], default="copy",
-                    help="above the kicker, or in the top-right corner")
+    ap.add_argument("--logo-pos", choices=["copy", "corner", "mascot"], default="copy",
+                    help="above the kicker, in the top-right corner, or top right centred over the mascot")
     ap.add_argument("--logo2", type=Path,
                     help="second logo, kept in its own colours, under the corner logo")
     ap.add_argument("--logo2-scale", type=float, default=0.8,
@@ -387,6 +406,10 @@ def main():
         final = page.evaluate(FIT_JS, p["font"])
         if final < p["font"]:
             print(f"headline shrunk {p['font']} -> {final}px to fit", file=sys.stderr)
+        # --logo-pos mascot: same top edge as the corner logo, but centred
+        # horizontally over the mascot so the two read as one column.
+        if args.logo and args.logo_pos == "mascot":
+            page.evaluate(CENTRE_LOGO_JS)
         # Last: the confetti is placed against the type's final boxes.
         reserve = None
         if p.get("padl", p["pad"]) > p["pad"]:
