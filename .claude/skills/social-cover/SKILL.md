@@ -85,6 +85,27 @@ most common way one of these comes out looking odd.
 there. Prefer a face-forward one (`smile`, `thinking`, `smirk`) for that size —
 the wide-armed ones (`shrug`, `exasperated`, `celebrate`) lose their gesture.
 
+## Conference covers
+
+For a cover about a conference (a recap, a talk announcement), put the
+conference logo in the top-right corner and make the mascot smaller, so the
+logo and mascot don't fight for the right-hand side:
+
+```bash
+python3 .claude/skills/social-cover/render.py \
+  --size wide \
+  --mascot thinking --mascot-scale 0.8 \
+  --logo /path/to/event-logo.png --logo-pos corner --logo-scale 1.6 \
+  --kicker "Melbourne 2026 recap" \
+  --headline 'The cost of {trusting|cyan}\na {change|pink}' \
+  --out /tmp/cover.png
+```
+
+The logo is flattened to white by default. To keep its colours, pass
+`--logo-colour` with a variant made for dark grounds (e.g. dark lettering
+recoloured to white, accent colour kept). Since the logo already names the
+event, the kicker doesn't need to repeat it.
+
 ## How it renders
 
 A headless Chromium screenshots an HTML template at the exact pixel size. This
