@@ -10,9 +10,11 @@ co_speakers:
 deck_file: your-agent-did-what-forensic-observability-for-systems-that-dont-leave-obvious-footprints-2026-09.pdf
 deck_size_mb: 7.3
 deck_cover: your-agent-did-what-forensic-observability-for-systems-that-dont-leave-obvious-footprints-2026-09.jpg
+youtube_id: xMjmc9F9scc
 tags: []
 featured: false
-sources: {}
+sources:
+  youtube: xMjmc9F9scc
 abstract: |-
   The GenAI observability space is fragmented right now. OpenInference, OpenLLMetry, framework-specific conventions are all solving the same problems with incompatible attribute names. That made sense when OTel’s GenAI support was thin. It makes less sense today.
 

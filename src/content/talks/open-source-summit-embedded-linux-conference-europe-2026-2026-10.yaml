@@ -8,10 +8,12 @@ location: Prague, Czechia
 role: speaker
 co_speakers:
   - Adriana Villela
+youtube_id: fA1IVWDDngg
 tags: []
 featured: false
 sources:
   sessionize: open-source-summit-embedded-linux-conference-europe-2026
+  youtube: fA1IVWDDngg
 abstract: |-
   The GenAI observability space is fragmented right now. OpenInference, OpenLLMetry, framework-specific conventions are all solving the same problems with incompatible attribute names. That made sense when OTel’s GenAI support was thin. It makes less sense today.
 
