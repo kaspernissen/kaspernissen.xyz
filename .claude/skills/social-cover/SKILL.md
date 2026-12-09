@@ -37,6 +37,7 @@ compositions, and a headline one word longer can change how it balances.
 | `--mascot` | Name from `assets/mascots/`, or `--mascot random`. Omit for none. |
 | `--headline` | The line. `{...}` marks a chip. |
 | `--kicker` | Small uppercase line above the headline. Optional. Shrunk to fit one line, so keep it to a short credit — a long one just renders small. |
+| `--logo` / `--logo-pos` | Event logo. `--logo-pos copy` (default) puts it above the kicker, `corner` top right, `mascot` top right centred over the mascot. `--logo-scale` sizes it, `--logo-colour` keeps its own colours. |
 | `--flip` | Put the mascot on the left. |
 | `--mascot-scale` | Multiply the preset's mascot width. The headline auto-fits into whatever is left, so watch what the run prints: on a `card`, `1.8` still leaves a 74px headline, while `2.1` drops it to 52px and the kicker to 13px, which is too small to read at feed size. |
 | `--photo` | A photo (e.g. from `public/blog-images/`) in the mascot's slot, with rounded corners, a slight tilt and the yellow offset shadow. Can't be combined with `--mascot`. |
@@ -59,6 +60,9 @@ the colour:
 ```
 
 A literal `\n` in the headline forces a line break, e.g. `'The work doesn\'t {disappear}.\nIt {moves}.'`.
+With explicit breaks, each line is kept whole and the type shrinks until the
+longest line fits, so `'The cost of {trusting}\na {change}'` renders as exactly
+two lines.
 
 Colours are `pink` `orange` `cyan` `yellow` `violet`. Leave the colour out and
 chips cycle pink → orange → cyan → yellow, which is the hero's own order. Each
@@ -88,15 +92,15 @@ the wide-armed ones (`shrug`, `exasperated`, `celebrate`) lose their gesture.
 ## Conference covers
 
 For a cover about a conference (a recap, a talk announcement), put the
-conference logo in the top-right corner and make the mascot smaller, so the
-logo and mascot don't fight for the right-hand side:
+conference logo top right, centred over a smaller mascot, so the logo and the
+mascot read as one column on the right and the headline gets the rest:
 
 ```bash
 python3 .claude/skills/social-cover/render.py \
   --size wide \
-  --mascot thinking --mascot-scale 0.8 \
-  --logo /path/to/event-logo.png --logo-pos corner --logo-scale 1.6 \
-  --kicker "Melbourne 2026 recap" \
+  --mascot thinking --mascot-scale 0.7 \
+  --logo /path/to/event-logo.png --logo-pos mascot --logo-scale 2.2 \
+  --kicker "Melbourne 2026" \
   --headline 'The cost of {trusting|cyan}\na {change|pink}' \
   --out /tmp/cover.png
 ```
