@@ -1,0 +1,15 @@
+title: "MCP Gives Agents Tools but the Platform Should Still Set the Rules"
+event: KubeCon + CloudNativeCon Europe 2027
+event_url: https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/
+session_url: https://events.linuxfoundation.org/kubecon-cloudnativecon-europe/program/schedule/?id=1345108
+date: 2027-03-16
+end_date: 2027-03-18
+location: Barcelona, Spain
+role: speaker
+abstract: |-
+  Giving an agent access to MCP is easy. Deciding what that agent should actually be allowed to do is harder. A model can choose tools and arguments at runtime, but that should not automatically make the action permissible.
+  In this session, we explore how cloud native security primitives can create a real authorization boundary around MCP. We'll use SPIFFE and SPIRE for workload identity, agentgateway as the enforcement point, and policy plus network controls to decide which tools an agent may call, with which arguments, and whether it can bypass the gateway at all.
+  We'll put the setup under pressure with allowed calls, denied calls, argument-level policy, and attempted bypasses, while inspecting the OpenTelemetry evidence each layer leaves behind. The goal is to understand how identity, gateway enforcement, policy, and observability can work together when agents get powerful tools but the platform still sets the rules.
+tags:
+  - agents
+featured: false
