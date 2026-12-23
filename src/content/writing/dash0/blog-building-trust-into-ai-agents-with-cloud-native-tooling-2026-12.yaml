@@ -1,0 +1,7 @@
+kind: blog
+title: "Building Trust into AI Agents with Cloud Native Tooling"
+publication: "Dash0 Blog"
+date: 2026-12-22
+url: "https://www.dash0.com/blog/building-trust-into-ai-agents-with-cloud-native-tooling"
+summary: "Trust in AI agents comes from the platform. How identity, policy and OpenTelemetry bound what an agent may do and prove what it did."
+image: "https://www.dash0.com/_content/blog/building-trust-into-ai-agents-with-cloud-native-tooling/cover.png"

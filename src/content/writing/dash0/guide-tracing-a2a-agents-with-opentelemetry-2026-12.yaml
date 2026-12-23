@@ -1,0 +1,7 @@
+kind: guide
+title: "Tracing A2A Agents with OpenTelemetry"
+publication: "Dash0 Guides"
+date: 2026-12-16
+url: "https://www.dash0.com/guides/tracing-a2a-agents-with-opentelemetry"
+summary: "The OpenTelemetry GenAI semantic conventions now cover the Agent2Agent protocol (A2A). Trace two Google ADK agents that delegate work over A2A, see what the spans tell you, and check them against the conventions with Ope"
+image: "https://www.dash0.com/_content/guides/tracing-a2a-agents-with-opentelemetry/cover.png"

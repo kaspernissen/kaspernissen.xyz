@@ -1,0 +1,7 @@
+kind: guide
+title: "Custom Semantic Conventions with OpenTelemetry Weaver"
+publication: "Dash0 Guides"
+date: 2026-11-03
+url: "https://www.dash0.com/guides/opentelemetry-weaver-custom-semantic-conventions"
+summary: "Define your own telemetry conventions with OpenTelemetry Weaver, generate code and docs from them, and fail CI when a service breaks them."
+image: "https://www.dash0.com/_content/guides/opentelemetry-weaver-custom-semantic-conventions/cover.png"

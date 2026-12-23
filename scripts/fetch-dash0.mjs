@@ -72,7 +72,13 @@ function parseLastUpdated(html) {
   if (t) return new Date(Date.UTC(Number(t[1]), Number(t[2]) - 1, Number(t[3]))).toISOString();
   const m = html.match(/Last updated:(?:\s|<!-- -->)*([A-Z][a-z]+) (\d{1,2}), (\d{4})/);
   const month = m && MONTHS.indexOf(m[1].toLowerCase());
-  if (!m || month < 0) return null;
+  if (!m || month < 0) {
+    // Since December 2026 the label is gone and the article header carries a
+    // bare <time dateTime="2026-12-18">Dec 18, 2026</time>, the page's only
+    // <time>. (The page has two <header>s; the first is the site nav.)
+    const b = html.match(/<time[^>]*dateTime="(\d{4})-(\d{2})-(\d{2})"/i);
+    return b ? new Date(Date.UTC(Number(b[1]), Number(b[2]) - 1, Number(b[3]))).toISOString() : null;
+  }
   return new Date(Date.UTC(Number(m[3]), month, Number(m[2]))).toISOString();
 }
 
