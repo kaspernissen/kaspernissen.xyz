@@ -94,6 +94,24 @@ function rehypeBlogImages() {
         });
         node.value = node.value.replace(/<img (?![^>]*\bloading=)/g, '<img loading="lazy" decoding="async" ');
       }
+      // In an .mdx post, an inline <img> is a JSX element with an attribute
+      // list, not a hast element or raw HTML, so neither branch above sees it.
+      if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === 'img') {
+        const attrs = (node.attributes ??= []);
+        const attr = (name) => attrs.find((x) => x.type === 'mdxJsxAttribute' && x.name === name);
+        const src = attr('src');
+        if (typeof src?.value === 'string' && src.value.startsWith(PREFIX)) {
+          const file = src.value.slice(PREFIX.length);
+          const size = BLOG_IMAGE_SIZES[file];
+          if (size && !attr('width')) {
+            attrs.push({ type: 'mdxJsxAttribute', name: 'width', value: String(size[0]) });
+            attrs.push({ type: 'mdxJsxAttribute', name: 'height', value: String(size[1]) });
+          }
+          if (base) src.value = `${base}/${file}`;
+        }
+        if (!attr('loading')) attrs.push({ type: 'mdxJsxAttribute', name: 'loading', value: 'lazy' });
+        if (!attr('decoding')) attrs.push({ type: 'mdxJsxAttribute', name: 'decoding', value: 'async' });
+      }
       node.children?.forEach(walk);
     };
     walk(tree);
