@@ -95,7 +95,7 @@ const writing = defineCollection({
 // of links to pieces published elsewhere. Markdown rather than YAML: the body
 // is the point, and it should be editable without escaping anything.
 const blog = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
   schema: z.object({
     title: z.string(),
     date: z.coerce.date(),

@@ -1,5 +1,4 @@
-title: "Beyond “Supports OpenTelemetry”: A maturity model for Cloud Native
-  Observability"
+title: "Beyond “Supports OpenTelemetry”: A maturity model for Cloud Native Observability"
 event: ContainerDays Hamburg 2026
 event_url: https://www.containerdays.io/
 date: 2026-09-02
@@ -18,6 +17,7 @@ deck_size_mb: 9.1
 notist_url: https://noti.st/kasperborgnissen/E2MWI7/beyond-supports-opentelemetry-a-maturity-model-for-cloud-native-observability
 tags: []
 featured: false
+playlist_position: 7
 sources:
   sessionize: containerdays-hamburg-2026
   notist: https://noti.st/kasperborgnissen/E2MWI7/beyond-supports-opentelemetry-a-maturity-model-for-cloud-native-observability

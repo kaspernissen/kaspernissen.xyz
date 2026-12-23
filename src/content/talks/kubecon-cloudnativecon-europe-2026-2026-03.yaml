@@ -10,7 +10,8 @@ abstract: |-
   In this session, we’ll explore event-driven orchestration with Dapr Workflows, and how it pairs with OpenTelemetry to reveal the interactions between application and infrastructure components. By combining the OpenTelemetry Operator with Dapr observability, we can enable no-touch instrumentation that delivers traces, metrics, and logs - even across asynchronous boundaries.
   Through a live demo, we’ll illustrate these concepts, highlight common pitfalls and current gaps, and showcase the work being done to align Dapr with the OpenTelemetry specification. The result is observability that is portable across vendors and, more importantly, easy for developers to adopt.
 youtube_id: XVEPKb0aCx8
-tags: []
+tags:
+  - agents
 featured: false
 playlist_position: 12
 sources:

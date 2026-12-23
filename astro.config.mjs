@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { loadEnv } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
+import mdx from '@astrojs/mdx';
 import { parse as parseYaml } from 'yaml';
 import { talkSlug } from './src/lib/slug.ts';
 
@@ -105,9 +106,9 @@ function rehypeBlogImages() {
 const IMPORTED_POSTS = new Set(
   fs
     .readdirSync('src/content/blog')
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => /\.mdx?$/.test(f))
     .filter((f) => /^canonical:\s*\S/m.test(fs.readFileSync(`src/content/blog/${f}`, 'utf8').split('---')[1] ?? ''))
-    .map((f) => `https://kaspernissen.xyz/blog/${f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`),
+    .map((f) => `https://kaspernissen.xyz/blog/${f.replace(/\.mdx?$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`),
 );
 
 // Talk pages, for the sitemap: when each happened (its <lastmod>) and which
@@ -130,12 +131,12 @@ for (const f of fs.readdirSync('src/content/talks').filter((f) => f.endsWith('.y
 const POST_DATES = new Map(
   fs
     .readdirSync('src/content/blog')
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => /\.mdx?$/.test(f))
     .map((f) => {
       const front = fs.readFileSync(`src/content/blog/${f}`, 'utf8').split('---')[1] ?? '';
       const field = (k) => front.match(new RegExp(`^${k}:\\s*"?([0-9-]{10})`, 'm'))?.[1];
       const date = field('updated') ?? field('date');
-      return [`${SITE}/blog/${f.replace(/\.md$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`, date && new Date(date)];
+      return [`${SITE}/blog/${f.replace(/\.mdx?$/, '').replace(/^\d{4}-\d{2}-\d{2}-/, '')}/`, date && new Date(date)];
     })
     .filter(([, d]) => d),
 );
@@ -156,6 +157,7 @@ export default defineConfig({
   vite: { plugins: [tailwindcss()] },
   markdown: { rehypePlugins: [rehypeBlogImages] },
   integrations: [
+    mdx(),
     sitemap({
       // The sitemap is the list of pages this site wants indexed as its own.
       // Left out: tag listings and pagination (crawlers still reach them by

@@ -51,7 +51,7 @@ def headline(title, tags):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     jobs = []
-    for path in sorted(POSTS.glob("*.md")):
+    for path in sorted([*POSTS.glob("*.md"), *POSTS.glob("*.mdx")]):
         slug = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", path.stem)
         title, tags = frontmatter(path)
         # Stable per slug, so re-running does not reshuffle every card.

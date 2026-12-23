@@ -1,0 +1,7 @@
+kind: guide
+title: "Human-in-the-Loop AI Agents with OpenFeature and Span Links"
+publication: "Dash0 Guides"
+date: 2026-12-17
+url: "https://www.dash0.com/guides/human-in-the-loop-ai-agents-openfeature-span-links"
+summary: "Let the platform team decide when an AI agent needs a person&#x27;s approval, with an OpenFeature flag the agent reads before every payment. Two Google ADK agents talk over A2A, a reviewer answers the held task, and Open"
+image: "https://www.dash0.com/_content/guides/human-in-the-loop-ai-agents-openfeature-span-links/cover.png"
