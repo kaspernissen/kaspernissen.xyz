@@ -21,7 +21,7 @@ const DIR = 'src/content/blog';
 
 const files = new Set();
 for (const f of await fs.readdir(DIR)) {
-  if (!f.endsWith('.md')) continue;
+  if (!/\.mdx?$/.test(f)) continue;
   const body = await fs.readFile(`${DIR}/${f}`, 'utf8');
   for (const m of body.matchAll(/\/blog-images\/([^)"\s]+)/g)) files.add(m[1]);
   // The hero, a bare file name in the frontmatter.

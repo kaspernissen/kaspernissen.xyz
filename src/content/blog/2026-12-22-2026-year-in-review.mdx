@@ -1,0 +1,217 @@
+---
+title: "2026: The Year the Agents Moved In"
+date: 2026-12-22
+summary: "My look back at 2026: what I heard on the road as agents went from a side track to the main stage, the platform, verification and trust questions they raised, and how I spent the second half of the year working out how to keep agents in production within bounds. Plus the OpenTelemetry maturity model, a conference we produced with AI, a lot of community work, and a trip to the other side of the world."
+tags: ["conferences", "observability", "platform-engineering", "ai"]
+draft: true
+---
+import Wrapped2026 from '../../components/Wrapped2026.astro';
+
+<figure>
+<img src="/blog-images/year-in-review-2026-01.jpg" alt="About two dozen conference badges and lanyards from 2026 laid out on a wooden floor, from KubeCon Europe and North America to YOW! Melbourne and Brisbane, KCD Provence and Øredev" />
+<figcaption>Most of the year, on a lanyard.</figcaption>
+</figure>
+
+At KubeCon + CloudNativeCon in Amsterdam in March, I noted that the keynotes had a bit less AI than we'd gotten used to. Six months later, almost every session I went to at GOTO Copenhagen was about coding agents, and the question that followed me around KubeCon in Salt Lake City in November was how we actually take agents to production.
+
+I spent a lot of 2026 on the road and wrote about most of it along the way, in conference recaps here and on LinkedIn. Reading them back, the agents are the obvious story. The more interesting one is what the conversations kept coming back to: platforms, verification, trust and good telemetry. The things we were already supposed to be good at.
+
+So this is my recap of 2026: the trends I saw from the road, what I built and contributed, and how my own thinking changed along the way.
+
+<Wrapped2026 />
+
+The full list is in my [conference archive](/conferences/), and the slides and most of the recordings are in the [talks archive](/talks/).
+
+## What I heard on the road
+
+Looking back at the conferences I went to, there was a pretty clear progression. In September, the questions at SREday and GOTO Copenhagen were about trust: can we trust what an agent says it did, and can we trust the code it writes? In Prague in October, the talk was about fences for agents, and Agent Sandbox was mostly about isolation. Two weeks later at KCD UK in Edinburgh, the same conversation had moved to identity, permissions and the platform around the sandbox. At KubeCon in Salt Lake City, pretty much every session I went to on Tuesday was about agents. By YOW! in December, the debates I heard were about how far humans should stay in the loop.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-02.jpg" alt="Kasper taking a selfie in the KubeCon + CloudNativeCon Europe 2026 keynote hall in Amsterdam, with the orange welcome screens and a Dapr Workflow slide behind him" />
+<figcaption>KubeCon + CloudNativeCon Europe in Amsterdam in March, where the keynotes had a bit less AI than we'd gotten used to.</figcaption>
+</figure>
+
+<figure>
+<img src="/blog-images/year-in-review-2026-03.jpg" alt="Kasper with the four Agents on the Platform panelists in front of a KubeCon + CloudNativeCon North America 2026 screen" />
+<figcaption>With the Agents on the Platform panel in Salt Lake City in November, where the question was how to run agents in production.</figcaption>
+</figure>
+
+Readiness didn't move at the same speed. At Øredev, Jessica Andersson asked who had a platform in their organization, and not that many hands went up. Even fewer stayed up when she asked who had a good one. We're discussing how to make platforms agent-ready while plenty of organizations are still working out how to make them developer-ready.
+
+### Writing code got cheaper. Trust didn't.
+
+What I found interesting across many of the talks was how little the gains in delivery speed seemed to reflect the increase in code being produced. The studies measure different teams and different things, so I wouldn't add them up. But they kept pointing the same way. At [GOTO Copenhagen](/blog/goto-copenhagen-2026/), Faros reported median review time up five times and 31% more PRs merging without any review. At [Øredev](/blog/oredev-2026/), Clive Thompson showed Jellyfish data with more commits and pull requests, but epics closing only 1 or 2 percent faster. And at [YOW! Brisbane](/blog/yow-brisbane-2026/), Lauren Peate shared that in the teams Multitudes works with, AI-written commits went from about 1.5% to more than half in a year, while change lead time improved by about 6% and the wait for a human review got 2.6 times as long. When Nathen Harvey asked the GOTO audience about their biggest source of friction, 51% picked reviewing changes.
+
+It isn't only code. At [Open Source Summit Europe](/blog/open-source-summit-europe-2026/), OpenStack showed zero to six security advisories a year from 2021 to 2025, and 42 in the first three quarters of 2026, handled by the same small team. That doesn't necessarily mean the code got worse. Finding vulnerabilities got cheaper, but someone still has to investigate and fix them.
+
+And building the wrong thing got cheaper too. Hannah Foxwell put it bluntly at Cloud Native Denmark: "I genuinely do not care how quickly you built the wrong thing." At [YOW! Melbourne](/blog/yow-melbourne-2026/), Sonya Natanzon pointed out that new iOS app releases doubled in the first half of 2026 while downloads grew 2%. We've apparently become very good at generating more software. I'm not convinced we've become equally good at maintaining it.
+
+### Put the check where the agent can't talk its way past it
+
+What I found interesting was how rarely these conversations about trust were actually about the model. Dan North moved his rule into a linter after an agent deleted all his old domains in what was supposed to be a dry run. At [KCD UK](/blog/kcd-uk-2026/), an operations bot that was supposed to be read-only had been given extra permissions, and the fix was a Kyverno policy that blocks new RoleBindings for any service account an agent is using. At [Agentics Day](/blog/agentics-day-na-2026/), little of the security talk I heard was about prompt injection. Most of it was about identity, permissions and enforcing limits at runtime, starting from eBay's number: 24,008 secrets in public MCP config files, 2,117 of them still valid.
+
+### The platform decides what AI is worth
+
+DORA's headline finding this year was that AI is an amplifier: it turns up the good things in a team, and the bad things too. Abby Bangser made the platform version of that argument at KCD UK, and Hannah Foxwell at Cloud Native Denmark: platform engineering was a good idea before coding agents, and it's mandatory with them. Not everyone agreed it's that simple. Faros found that teams with strong engineering foundations saw the same quality drop as everyone else, which I think is a fair challenge to the amplifier story.
+
+Agents are also a strange new workload for the platform. Several talks at Agentics Day ran into the same awkward fact: agents spend most of their time waiting on a model or on another agent, which makes CPU a poor signal for autoscaling. And on the Code RED podcast, Abdel Sghiouar pointed out that token costs push companies towards smaller models they run themselves. That means GPUs, capacity planning and someone on call when inference falls over. The platform team, again.
+
+### The model is only part of the equation
+
+At GOTO, the talks I saw had shifted from bigger and better models to the harnesses around them. Gojko Adzic moved one workflow from inference to computation and got 80% fewer tokens. At [Cloud Native Denmark](/blog/cloud-native-denmark-2026/), Rasmus Steiniche estimated that, for smaller models, roughly 70% of the outcome comes down to the harness and 30% to the model, and Henrik Rexed found that HolmesGPT used 24 times more tokens than Sympozium on the same troubleshooting scenarios, mostly because of how many tools it loaded into the prompt.
+
+That's also where operational knowledge is going. Volvo's advice at Øredev was to write your internal knowledge into skills, and Jessica Andersson added context as a new platform capability. In April I asked on LinkedIn what a runbook actually is when an agent executes it. My suspicion is still that the diagnostic half wants to be a skill, and the mutation half wants a typed API gated by policy.
+
+### Who learns the craft?
+
+At Cloud Native Denmark, Marcus Noble described the move from software engineer to software approver: an agent produces a 13,000-line pull request, the author moves on, and the review lands on a senior engineer. Fewer junior hires today means fewer senior engineers in a generation. Sue Smith gave me the framing I keep coming back to: we sometimes confuse the work with the artifact of the work. I'm not particularly worried about experienced developers forgetting how to code. I'm more worried about how the next generation gets that experience in the first place.
+
+### What happens after the merge?
+
+The one thing I kept wondering about through the autumn was what happens after the pull request gets merged. We've spent a lot of time working out how to give coding agents feedback through compilers, linters, tests and reviews. Much less time went on feedback from the systems they're actually changing. In the talks I saw at both YOW! conferences, the outer loop, the feedback we get once the code is running, barely came up.
+
+Passing all the tests doesn't tell you how a change behaves under real traffic. If we're comfortable giving agents more responsibility for making changes, shouldn't we also give them the means to understand how those changes behave in production? Canary releases, feature flags and progressive rollouts were built to limit the damage when a change doesn't behave the way we expected, and I think they become more relevant when agents are shipping the changes. That also takes telemetry agents can actually reason about, which happens to be where most of my own work this year ended up.
+
+## My own year with agents
+
+My own way of working changed along with the conversations. Around Christmas last year, I was still approving pretty much every command Claude Code wanted to run. A year later, running several agents in parallel is a normal part of how I work, and I give them specifications, skills, constraints and ways to verify their own work rather than prompts. They've explored unfamiliar codebases, built conference demos, tested OpenTelemetry implementations and, with the Cloud Native Denmark team, helped produce a conference. The bottleneck moved for me too: writing the code stopped being the slow part, and reviewing it, validating it and deciding whether to trust the result took its place.
+
+There's a slightly ironic twist to it. I spent the first half of the year giving coding agents more autonomy on my own laptop, and the second half working out how to constrain agents in production. The latest step is moving them off my laptop altogether: I've started experimenting with software and content factories on Kubernetes using agent-substrate, with the same identity, policy and observability we'd expect of any other workload. After years of building platforms for developers, it's a bit funny to find myself building one for my own agents.
+
+I'm still not entirely sure whether we've become better at establishing trust in these systems, or whether we've simply become more comfortable giving them autonomy. Probably a bit of both.
+
+## What does it actually mean to support OpenTelemetry?
+
+A lot of my talks this year were the outcome of months of hands-on work, and most of that work started with one question: what does it actually mean when a project says it supports OpenTelemetry?
+
+The year started with Dapr. Mauricio Salatino and I spent a good while on context propagation across asynchronous Dapr Workflows, which I wrote up in January as "[Deep Diving into Dapr Workflows and OpenTelemetry](https://www.dash0.com/blog/deep-diving-into-dapr-workflows-and-opentelemetry-tracing-the-invisible-parts-of-asynchronous)". Dapr runs the workflow orchestration in its sidecar and the activity code in your application, connected by one long-lived gRPC stream. gRPC metadata is only set when that stream opens, so there was no way to attach trace context to each activity, and every outbound call from an activity started a new trace. The fix ended up in Dapr itself: the sidecar now embeds the trace context in each activity request, and developers don't need to add any tracing code. That work turned into "Golden Paths for Async Workflows" at ContainerDays London and "Taming Complexity: Building Observable Workflows With Dapr and OpenTelemetry" at KubeCon + CloudNativeCon Europe in Amsterdam.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-04.jpg" alt="Kasper at a clear lectern with a sticker-covered laptop next to Mauricio Salatino holding a microphone at ContainerDays London, with the pizza ordering demo on the screens on both sides" />
+<figcaption>Mauricio and me with the pizza demo at ContainerDays London in February.</figcaption>
+</figure>
+
+Then ingress controllers. I evaluated Traefik, Contour, Emissary, Istio and kgateway, and every one of them supports OpenTelemetry. They just mean quite different things by it. Some export a trace and stop there, some follow the semantic conventions, and some leave you to work out resource identity and how the signals relate to each other. I presented the results at Observability Day in Amsterdam and in a Platform Engineering webinar in April, and wrote them up as [a series](https://www.dash0.com/blog/observability-at-the-edge-opentelemetry-in-ingress-controllers) on the Dash0 blog, one post per controller.
+
+Tracing turned out to be broadly strong. Metrics were mostly still Prometheus endpoints to scrape, and the signals were largely disconnected, with neither consistent resource attributes nor trace-context correlation. What surprised me was how often the ability to export telemetry was treated as the finish line. As someone consuming that telemetry, I care just as much about whether it describes the system consistently, whether I can correlate the signals and whether it helps me answer the questions I actually have.
+
+Comparing projects one at a time only gets you so far, which is why I started working on a shared maturity model. In April I wrote about [why we need a shared maturity model](https://www.dash0.com/blog/moving-beyond-supports-opentelemetry-why-there-s-a-need-for-a-shared-maturity-model), in May I opened a [draft proposal](https://github.com/open-telemetry/community/issues/3247) for an OpenTelemetry Support Maturity Model upstream, and in September a [project proposal](https://github.com/open-telemetry/community/issues/3435) for an OpenTelemetry Support Self Assessment, so projects and their users have a shared vocabulary for what "supports OpenTelemetry" means. I took the model on the road as "Beyond 'Supports OpenTelemetry'" to Cloud Native Summit in Munich and ContainerDays Hamburg. I started the work, but unfortunately didn't find the time to take it much further this year. It's still sitting upstream as a project proposal, reframed as a self-assessment tool. I still think it's an important topic, and I hope to pick it back up.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-05.jpg" alt="Kasper on stage in the cargo hold of the MS Bleichen at ContainerDays Hamburg, under a slide reading Beyond Supports OpenTelemetry: A maturity model for Cloud Native Observability" />
+<figcaption>The maturity model in the cargo hold of a ship at ContainerDays Hamburg.</figcaption>
+</figure>
+
+The project itself had a big year. OpenTelemetry graduated in May, with every TOC member voting in favor, which made official what platform teams already knew: it's foundational infrastructure now. The Packaging SIG shipped native Linux packages with auto-instrumentation, and the Ecosystem Explorer started making a sprawling instrumentation surface discoverable. Graduation doesn't settle what "supports OpenTelemetry" means, though. If anything, it makes the label more valuable, so more projects will reach for it.
+
+At Dash0, we've been working on the same problem from the other end: making good instrumentation the default rather than something every developer has to get right. That includes our work on zero-touch instrumentation upstream and the OpenTelemetry Injector.
+
+## Rethinking observability as a platform product
+
+One talk followed me through the whole year. It started in March at Tech Hub Aarhus, and I gave it as the keynote at KCD Czech & Slovak in May, and then in Dublin, Copenhagen, Warsaw, Malmö, Melbourne, Brisbane and, as the very last talk of my year, Aix-en-Provence.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-06.jpg" alt="Kasper speaking at YOW! Brisbane in front of a slide quoting Evan Bottcher's definition of a digital platform as a compelling internal product" />
+<figcaption>Rethinking observability as a platform product at YOW! Brisbane.</figcaption>
+</figure>
+
+The argument is that most organizations have observability as a capability, not as a product. In August I wrote it up in "[In Search of Observability's Rails Moment](/blog/in-search-of-observabilitys-rails-moment/)": platform engineering was Kubernetes' Rails moment, and observability is still looking for its own. It ended on agents: they're already showing up, and they'll only ever be as good as the structure we hand them.
+
+The distinction matters to me because giving developers access to an observability backend is very different from giving them an observability experience that helps them understand their software. The platform should take responsibility for as much of the instrumentation, configuration and plumbing as possible, so developers can focus on their applications. That's where the zero-touch instrumentation work and the maturity model come together. And agents are now another consumer of that platform. They need consistent telemetry, context and ways to interact with the platform, just like engineers do.
+
+The community data pointed the same way. At Observability Summit Europe, the OpenTelemetry Developer Experience SIG shared a survey of 218 users: 83% were already running OpenTelemetry in production, and getting the Collector there was still the hard part. Among the teams that had solved it, the platform team usually owned the Collector. At Skyscanner, a six-person platform team supports more than 1,000 microservices. The platform owns the plumbing, and product teams own the meaning.
+
+Giving the same talk nine times is a good way to find out which parts hold up. The platform engineering part did. What changed were the questions. In March, the questions afterwards were about OpenTelemetry. By December, they were about agents.
+
+## From observing agents to bounding them to the platform
+
+In August I wrote about [observing goose on Ollama with OpenTelemetry](/blog/observing-goose-on-ollama-with-opentelemetry/), turning a local coding-agent session into a trace you can read. That was the start of the work Adriana Villela and I did on "Your Agent Did What? Forensic Observability for Systems That Don't Leave Obvious Footprints", which we gave at [SREday London](/blog/sreday-london-a-successful-tool-call-is-not-a-verdict/), [Observability Summit Europe](/blog/observability-summit-europe-2026/), [Open Source Summit Europe](/blog/open-source-summit-europe-2026/) and [KCD UK](/blog/kcd-uk-2026/). A rogue agent deletes rows from a database, and three AI SRE agents investigate.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-07.jpg" alt="Adriana Villela presenting on the Open Source Summit Europe stage in Prague under a large slide of a capybara wizard, with Kasper at the lectern" />
+<figcaption>Adriana and me with "Your Agent Did What?" at Open Source Summit Europe in Prague.</figcaption>
+</figure>
+
+With the right telemetry, we can reconstruct what an agent did. Whether it should have done it is a different question. A successful tool call is not a verdict.
+
+Giving the talk four times in a month also showed how fast this space moves. When we started, agent frameworks described the same model call in different ways. By October, OpenLLMetry and goose had moved towards the OpenTelemetry `gen_ai` conventions, and OpenInference had been donated to OpenTelemetry. The gap moved to the agent itself and the libraries around it. At Open Source Summit Europe, I heard about an attempt to benchmark seven agent memory backends. None of them emitted telemetry, and half of the pull requests to add OpenTelemetry were declined because observability was considered an enterprise feature.
+
+That's where my thinking started to shift. Earlier in the year, I was mostly interested in how we could observe agents and understand what they were doing. Towards the end of the year, I became increasingly interested in how we could bound agents to the platform in the first place. Observability gives us evidence, but on its own it doesn't stop anything. That's where workload identity, authorization, policy and control over how much autonomy an agent gets come into play.
+
+William Rizzo and I explored exactly that for KubeCon + CloudNativeCon North America in Salt Lake City, in "Verticalizing Platform Intelligence for Regulated Domains". With SPIFFE/SPIRE, Linkerd, agentgateway, OpenFeature and Kyverno, we gave the agents identities, restricted which tools and models they could reach, and controlled how much autonomy they had. Small payouts went through automatically, larger ones needed a person. With OpenTelemetry, we traced the whole workflow across HTTP, MCP and A2A, including every policy decision along the way.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-11.jpg" alt="William Rizzo and Kasper smiling in the session room after their talk at KubeCon + CloudNativeCon North America" />
+<figcaption>William and me after our talk in Salt Lake City.</figcaption>
+</figure>
+
+The same week I co-chaired [Agentics Day](/blog/agentics-day-na-2026/) with Chris Mazur, and moderated "Agents on the Platform" with Alexa Griffith, Jed Salazar, Joseph Sandoval and Juraci Paixão Kröhling. My [takeaway from the week](/blog/kubecon-na-2026/) was that we already have most of the building blocks for taking agents to production. We just need to rethink how we put them together.
+
+Over the last few weeks, I've turned the Salt Lake City work into four hands-on guides and a post on the Dash0 blog, "[Building Trust into AI Agents with Cloud Native Tooling](https://www.dash0.com/blog/building-trust-into-ai-agents-with-cloud-native-tooling)". What I've come to realize is that bounded autonomy is more a property of the platform the agent runs on than of the agent itself. And we need to get better at observing not just what agents do, but also what we prevent them from doing.
+
+## How to vibe code a conference
+
+If I had to pick one example of how much changed this year, it's [Cloud Native Denmark](/blog/cloud-native-denmark-2026/). We really embraced AI and used it for most things: the website redesign, the social graphics, the print, the decks and all the graphics on our 10-metre LED wall. The music and the voice of god came from ElevenLabs, and we even ended up with our own conference song. I wrote the whole story up in "[How to Vibe Code a Conference](/blog/how-to-vibe-code-a-conference/)". It relied on things we already know from software engineering: a single source of truth, reusable components, automated checks and reproducible builds. AI made it possible to build something I probably wouldn't have attempted otherwise. The engineering is what made it hold up on show day.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-08.jpg" alt="The Cloud Native Denmark organizers in white conference T-shirts cheering with their arms in the air in front of the sponsor wall" />
+<figcaption>The Cloud Native Denmark organizers, slightly relieved.</figcaption>
+</figure>
+
+But the production is not why we do it. More than 520 people came to our fourth edition, and we ended day two by donating the conference's profit, DKK 200,000, to [HackYourFuture](https://www.hackyourfuture.dk/), a free coding programme for refugees and others who struggle to get into the Danish job market. That's the part I'm proudest of, and it's down to a whole team of organisers, volunteers, speakers and sponsors.
+
+## Beyond the stage
+
+I started the year as Principal DevRel Engineer at Dash0, and I'm ending it as Director of Developer Relations, leading the DevRel team. That has required some getting used to on my side, and I'm grateful for the team I get to work with. I've been quite conscious about keeping time for the hands-on part: exploring technology, building demos, contributing to open source and talking to practitioners. I don't think Developer Relations is only about awareness and conference talks. A lot of the value is in turning experiments into something others can reproduce, and in bringing what we hear from practitioners back into the product and the projects.
+
+I've also spent quite a bit of the year writing, teaching and talking to people across the industry. One thing I really enjoy about DevRel is taking something I've spent weeks trying to understand and turning it into something that hopefully takes someone else a fraction of that time. That's what the hands-on guides are for, and the idea behind [OpenTelemetry Collector Foundations for Platform Engineers](https://www.dash0.com/blog/opentelemetry-collector-foundations), the free course Ayooluwa Isaiah built with Platform Engineering University.
+
+The Code RED newsletter and podcast are where I try to keep up. We published 22 newsletter editions in 2026, and reading them back is a strange experience. The first one of the year, [#23](https://www.dash0.com/newsletter/code-red-newsletter-23), was about observability at the start of 2026: OpenTelemetry adoption challenges and the end of the "honeymoon period". The last one, [#44](https://www.dash0.com/newsletter/code-red-newsletter-44), was "The Year Building Changed": how Shopify, Uber and Meta build software with agents. That's the year in two editions.
+
+And a lot of community work. I renewed my CNCF Ambassadorship for the eighth year, became a Merge Forward Ambassador, and in June became one of the first Agentic AI Foundation Ambassadors. Together with Rasmus Steiniche, Alexandra Hou Aldershaab and Henrik Løvborg, I started the Agentic AI Foundation meetup in Aarhus, where I gave "If You Can't Trace It, You Can't Govern It" at the first edition in November. I also served on conference program committees, and kept organising Cloud Native Denmark and the local cloud native community.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-12.jpg" alt="Kasper presenting a slide titled The agent makes it. A human checks it. to a full room at the first Agentic AI Foundation meetup in Aarhus" />
+<figcaption>The first Agentic AI Foundation meetup in Aarhus.</figcaption>
+</figure>
+
+## Somewhere along the way
+
+I started 2026 in Thailand with my family. We celebrated New Year's there and spent two and a half weeks touring the country. I ended my conference year on the other side of the world in Australia, with a slightly complicated detour through France on the way home. There was a fair bit of travelling in between.
+
+I turned 40 this year, and set myself a goal of running 1,000 km. Hotel mornings in a lot of different cities helped, and I passed 1,000 km on 18 December.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-10.jpg" alt="Kasper in running gear taking a selfie at sunrise in front of large illuminated letters spelling Warszawa" />
+<figcaption>A sunrise run in Warsaw before Cloud Native Days Poland.</figcaption>
+</figure>
+
+The year ended on the other side of the world. In Melbourne I [walked and ran around Albert Park](/blog/yow-melbourne-2026/). In Brisbane, the YOW! team took the speakers to North Stradbroke Island, and I finally got to [visit Australia Zoo](/blog/yow-brisbane-2026/). I grew up watching Steve Irwin, so that one had been on the list for a very long time.
+
+<figure>
+<img src="/blog-images/year-in-review-2026-09.jpg" alt="Kasper smiling next to a koala sitting in a tree at Australia Zoo, with another YOW! speaker beside him" />
+<figcaption>Crikey.</figcaption>
+</figure>
+
+Then came the slightly ridiculous journey back across the world to make it to KCD Provence, with my suitcase doing a tour of Europe of its own.
+
+None of this happens without Susanne and the boys. Twenty-plus conferences take a fair bit of logistics on the home front, and a lot of patience. Thank you.
+
+## What I'm taking into 2027
+
+Rather than make predictions, here are the problems I'm looking forward to spending more time on:
+
+- How do we establish trust between agents communicating across systems?
+- What role should the platform play in deciding how much autonomy an agent gets?
+- How do we separate evaluating how well an agent performs from deciding whether it should be allowed to act at all?
+- How do we design observability as a platform product that serves both humans and agents?
+- How do we make high-quality OpenTelemetry instrumentation the default, rather than every developer's own responsibility?
+- How do we close the feedback loop between coding agents and the systems they're building and operating?
+
+If there's one thing I've taken away from 2026, it's that agents haven't made the fundamentals of software engineering less important. If anything, they've made them more important.
+
+I've spent years advocating for platforms that give developers the right abstractions, paved paths and feedback loops. This year, I started figuring out what that looks like when the developer on the other end is an agent. I suspect I'll be spending quite a bit more time on that in 2027.
+
+Thank you to everyone who invited me, came to a talk, asked a question afterwards or shared a dinner table somewhere along the way.
+
+See you in 2027.

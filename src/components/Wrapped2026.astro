@@ -1,0 +1,317 @@
+---
+// "2026 Wrapped": a deck of cards for the year-in-review post. Without
+// JavaScript it is a row of cards you scroll sideways; the script adds
+// buttons, dots and arrow keys. Counts that the content collections can answer
+// are computed here, so they stay right if a talk entry changes; the rest
+// lives in src/data/wrapped-2026.ts.
+import { getCollection } from 'astro:content';
+import { WORLD_LAND_PATH } from '../lib/worldLand';
+import { EVENTS, CITIES, AIRPORTS, ROUTES, FLIGHTS, TRAINS, NEWSLETTERS } from '../data/wrapped-2026';
+
+const YEAR = 2026;
+const inYear = (d: Date) => d.getUTCFullYear() === YEAR;
+
+const talks = (await getCollection('talks'))
+  .filter((t) => inYear(t.data.date) && !t.data.hidden && t.data.role !== 'organiser')
+  .sort((a, b) => +a.data.date - +b.data.date);
+
+const posts = (await getCollection('blog')).filter((p) => inYear(p.data.date) && !p.data.draft);
+
+const title = (t: (typeof talks)[number]) => (t.data.title ?? t.data.event).replace(/^"|"$/g, '');
+
+// The talk that followed me around. "Capability" was its first name.
+const repeat = talks.filter((t) => /Rethinking Observability as a Platform/i.test(title(t)));
+const repeatCities = repeat.map((t) => (t.data.location ?? t.data.event).split(',')[0].trim());
+
+const recordings = talks.filter((t) => t.data.youtube_id).length;
+const decks = talks.filter((t) => t.data.deck_file).length;
+const coSpeakers = [...new Set(talks.flatMap((t) => t.data.co_speakers.map((s) => s.replace(/^"|"$/g, ''))))];
+
+// The shift: every talk on a line across the year, lit up when it's about
+// agents or AI. The title decides, unless the talk is tagged `agents` (a demo
+// with agents in it under a title that doesn't say so).
+const isAgents = (t: (typeof talks)[number]) =>
+  t.data.tags.includes('agents') || /\bagents?\b|\bagentic\b|\bAI\b/i.test(title(t));
+const dayOfYear = (d: Date) => (Date.UTC(YEAR, d.getUTCMonth(), d.getUTCDate()) - Date.UTC(YEAR, 0, 1)) / 86_400_000;
+const strip = talks.map((t) => ({
+  x: (dayOfYear(t.data.date) / 365) * 100,
+  agents: isAgents(t),
+  label: `${t.data.date.toISOString().slice(0, 10)} · ${title(t)}`,
+}));
+// Stack talks that land in the same week so they don't hide each other.
+const seen = new Map<number, number>();
+const stacked = strip.map((s) => {
+  const week = Math.round(s.x / 2);
+  const row = seen.get(week) ?? 0;
+  seen.set(week, row + 1);
+  return { ...s, row };
+});
+const agentShare = Math.round((strip.filter((s) => s.agents).length / strip.length) * 100);
+const firstAgents = talks.find(isAgents);
+const MONTHS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+// Map: equirectangular like UpcomingMap, cropped to where I went.
+const px = (lat: number, lon: number) => ({ x: lon + 180, y: 90 - lat });
+const VIEW = { x: 52, y: 22, w: 296, h: 118 };
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const arcs = ROUTES.map(([a, b]) => {
+  const p = px(...AIRPORTS[a]);
+  const q = px(...AIRPORTS[b]);
+  const dx = q.x - p.x;
+  const dy = q.y - p.y;
+  const len = Math.hypot(dx, dy);
+  // Bow each route towards the pole, more for longer flights, so the short
+  // European hops stay readable and the long hauls read as long hauls.
+  const mx = (p.x + q.x) / 2;
+  const my = (p.y + q.y) / 2 - Math.min(len * 0.22, 18);
+  return `M${r2(p.x)} ${r2(p.y)}Q${r2(mx)} ${r2(my)} ${r2(q.x)} ${r2(q.y)}`;
+});
+const pins = CITIES.map((c) => ({ ...c, ...px(c.lat, c.lon) }));
+
+const fmt = (n: number) => n.toLocaleString('en-GB');
+const totalEvents = EVENTS.conferences + EVENTS.meetups + EVENTS.virtual;
+const earths = (FLIGHTS.km / 40_075).toFixed(1);
+
+const cardBase =
+  'wrapped-card snap-center shrink-0 w-full rounded-xl p-6 sm:p-8 flex flex-col justify-between min-h-[24rem] shadow-[3px_3px_0_0_#44403c]';
+---
+
+<section class="wrapped not-prose my-10" aria-roledescription="carousel" aria-label={`${YEAR} Wrapped`} data-wrapped>
+  <div class="flex items-center justify-between mb-3">
+    <div class="text-xs font-bold uppercase tracking-[0.2em] text-orange-400">{YEAR} Wrapped</div>
+    <div class="flex items-center gap-2" data-wrapped-controls hidden>
+      <button type="button" class="wrapped-btn" data-wrapped-prev aria-label="Previous card">←</button>
+      <span class="text-xs tabular-nums text-stone-500 w-12 text-center" data-wrapped-count></span>
+      <button type="button" class="wrapped-btn" data-wrapped-next aria-label="Next card">→</button>
+    </div>
+  </div>
+
+  <div class="wrapped-track flex gap-4 overflow-x-auto snap-x snap-mandatory pb-2" tabindex="0" data-wrapped-track>
+    {/* 1. The headline */}
+    <div class={`${cardBase} bg-orange-500 text-stone-950`} role="group" aria-roledescription="card" aria-label="The year in speaking engagements">
+      <div class="text-sm font-bold uppercase tracking-widest">My year on the road</div>
+      <div>
+        <div class="text-7xl sm:text-8xl font-black leading-none tabular-nums">{totalEvents}</div>
+        <div class="text-xl sm:text-2xl font-bold mt-2">speaking engagements in {EVENTS.countries} countries on {EVENTS.continents} continents</div>
+      </div>
+      <div class="grid grid-cols-4 gap-2 text-center">
+        <div><div class="text-2xl font-black">{EVENTS.conferences}</div><div class="text-[11px] font-bold uppercase">conferences</div></div>
+        <div><div class="text-2xl font-black">{EVENTS.meetups}</div><div class="text-[11px] font-bold uppercase">meetups</div></div>
+        <div><div class="text-2xl font-black">{EVENTS.virtual}</div><div class="text-[11px] font-bold uppercase">virtual</div></div>
+        <div><div class="text-2xl font-black">+{EVENTS.organised}</div><div class="text-[11px] font-bold uppercase">organised</div></div>
+      </div>
+    </div>
+
+    {/* 2. The map */}
+    <div class={`${cardBase} bg-stone-900`} role="group" aria-roledescription="card" aria-label="Where I flew">
+      <div class="flex items-baseline justify-between gap-4">
+        <div class="text-sm font-bold uppercase tracking-widest text-stone-400">Getting there</div>
+        <div class="text-xs text-stone-500">{CITIES.length} cities</div>
+      </div>
+      <svg viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.w} ${VIEW.h}`} class="w-full h-auto my-3" role="img" aria-label={`Map of ${FLIGHTS.count} flights between ${FLIGHTS.airports} airports, and the cities I visited: ${CITIES.map((c) => c.name).join(', ')}`}>
+        <path d={WORLD_LAND_PATH} fill="#292524" stroke="#44403c" stroke-width="0.25" stroke-linejoin="round" />
+        <g fill="none" stroke="#fb923c" stroke-width="0.45" stroke-linecap="round" opacity="0.75">
+          {arcs.map((d, i) => <path d={d} class="wrapped-arc" style={`--i:${i}`} pathLength="1" />)}
+        </g>
+        {pins.map((p) => (
+          <g>
+            <circle cx={p.x} cy={p.y} r="1.6" fill="#fb923c" opacity="0.25" />
+            <circle cx={p.x} cy={p.y} r="0.8" fill="#fdba74" />
+            <title>{p.name}</title>
+          </g>
+        ))}
+      </svg>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div><div class="text-3xl font-black text-stone-50 tabular-nums">{FLIGHTS.count}</div><div class="text-xs text-stone-400">flights</div></div>
+        <div><div class="text-3xl font-black text-stone-50 tabular-nums">{fmt(FLIGHTS.km)}</div><div class="text-xs text-stone-400">km in the air</div></div>
+        <div><div class="text-3xl font-black text-stone-50 tabular-nums">{earths}×</div><div class="text-xs text-stone-400">around the Earth</div></div>
+        <div><div class="text-3xl font-black text-stone-50 tabular-nums">{TRAINS.length}</div><div class="text-xs text-stone-400">trips by train</div></div>
+      </div>
+    </div>
+
+    {/* 3. Flight superlatives */}
+    <div class={`${cardBase} bg-stone-900`} role="group" aria-roledescription="card" aria-label="Flight superlatives">
+      <div class="text-sm font-bold uppercase tracking-widest text-stone-400">Up in the air</div>
+      <div class="grid sm:grid-cols-2 gap-x-6 gap-y-5">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-stone-500">Longest flight</div>
+          <div class="text-xl font-bold text-stone-50">{FLIGHTS.longest.from} → {FLIGHTS.longest.to}</div>
+          <div class="text-sm text-orange-400 tabular-nums">{fmt(FLIGHTS.longest.km)} km</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-stone-500">Shortest flight</div>
+          <div class="text-xl font-bold text-stone-50">{FLIGHTS.shortest.from} → {FLIGHTS.shortest.to}</div>
+          <div class="text-sm text-orange-400 tabular-nums">{fmt(FLIGHTS.shortest.km)} km</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-stone-500">Second home</div>
+          <div class="text-xl font-bold text-stone-50">{FLIGHTS.hub.name}</div>
+          <div class="text-sm text-orange-400">{FLIGHTS.hub.legs} flights in or out · {FLIGHTS.topAirline.count} with {FLIGHTS.topAirline.name}</div>
+        </div>
+        <div>
+          <div class="text-xs uppercase tracking-wider text-stone-500">The long way to Provence</div>
+          <div class="text-xl font-bold text-stone-50">{FLIGHTS.wayHome.join(' → ')}</div>
+          <div class="text-sm text-orange-400">The suitcase took its own route</div>
+        </div>
+      </div>
+      <div class="text-xs text-stone-500">Work trips only · about {FLIGHTS.hours} hours in the air · {FLIGHTS.airports} airports · most flown: {FLIGHTS.topAircraft.name} ×{FLIGHTS.topAircraft.count} · by train to {TRAINS.join(', ')}</div>
+    </div>
+
+    {/* 4. The talk on repeat */}
+    <div class={`${cardBase} bg-stone-100 text-stone-950`} role="group" aria-roledescription="card" aria-label="Most given talk">
+      <div class="text-sm font-bold uppercase tracking-widest text-stone-500">On repeat</div>
+      <div>
+        <div class="text-7xl sm:text-8xl font-black leading-none text-orange-600 tabular-nums">×{repeat.length}</div>
+        <div class="text-2xl sm:text-3xl font-black mt-3 leading-tight">Rethinking Observability as a Platform Product</div>
+        <div class="text-sm text-stone-600 mt-1">It started out as a platform <em>capability</em> in Aarhus.</div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        {repeatCities.map((c) => <span class="rounded-full bg-stone-950 text-stone-100 text-xs font-bold px-2.5 py-1">{c}</span>)}
+      </div>
+    </div>
+
+    {/* 5. The shift */}
+    <div class={`${cardBase} bg-stone-900`} role="group" aria-roledescription="card" aria-label="How my talks changed over the year">
+      <div class="text-sm font-bold uppercase tracking-widest text-stone-400">The shift</div>
+      <div>
+        <div class="text-2xl sm:text-3xl font-black text-stone-50 leading-tight">
+          {agentShare}% of the talks I gave were about agents or AI. The first one was in {firstAgents?.data.date.toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' })}.
+        </div>
+      </div>
+      <div>
+        <div class="relative h-16" role="img" aria-label={`${strip.length} talks across the year, ${strip.filter((s) => s.agents).length} of them about agents or AI`}>
+          <div class="absolute inset-x-0 bottom-3 h-px bg-stone-700"></div>
+          {stacked.map((s) => (
+            <span
+              class={`absolute w-3 h-3 rounded-sm -translate-x-1/2 ${s.agents ? 'bg-orange-400' : 'bg-stone-600'}`}
+              style={`left:${r2(s.x)}%;bottom:${12 + 2 + s.row * 15}px`}
+              title={s.label}
+            ></span>
+          ))}
+        </div>
+        <div class="flex justify-between text-[10px] text-stone-500 mt-1">
+          {MONTHS.map((m) => <span>{m}</span>)}
+        </div>
+        <div class="flex gap-4 text-xs text-stone-400 mt-3">
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-orange-400 mr-1.5 align-middle"></span>agents &amp; AI</span>
+          <span><span class="inline-block w-2.5 h-2.5 rounded-sm bg-stone-600 mr-1.5 align-middle"></span>everything else</span>
+        </div>
+      </div>
+    </div>
+
+    {/* 6. Shared the stage */}
+    <div class={`${cardBase} bg-stone-900`} role="group" aria-roledescription="card" aria-label="Who I shared the stage with">
+      <div class="text-sm font-bold uppercase tracking-widest text-stone-400">Shared the stage with</div>
+      <div class="flex flex-wrap gap-2">
+        {coSpeakers.map((s) => <span class="rounded-full border border-stone-700 text-stone-100 text-sm sm:text-base font-bold px-3 py-1.5">{s}</span>)}
+      </div>
+      <div class="text-xs text-stone-500">Plus a lot of hallway conversations that should probably have been recorded too.</div>
+    </div>
+
+    {/* 7. What came out of it */}
+    <div class={`${cardBase} bg-stone-900`} role="group" aria-roledescription="card" aria-label="What I published">
+      <div class="text-sm font-bold uppercase tracking-widest text-stone-400">What came out of it</div>
+      <div class="grid grid-cols-2 gap-x-6 gap-y-5">
+        <div><div class="text-5xl font-black text-orange-400 tabular-nums">{recordings}</div><div class="text-sm text-stone-300">talk recordings</div></div>
+        <div><div class="text-5xl font-black text-orange-400 tabular-nums">{decks}</div><div class="text-sm text-stone-300">decks to download</div></div>
+        <div><div class="text-5xl font-black text-orange-400 tabular-nums">{posts.length}</div><div class="text-sm text-stone-300">posts on this blog</div></div>
+        <div><div class="text-5xl font-black text-orange-400 tabular-nums">{NEWSLETTERS}</div><div class="text-sm text-stone-300">Code RED newsletters</div></div>
+      </div>
+      <div class="text-xs text-stone-500">All of them are in the talks archive and on the blog.</div>
+    </div>
+
+    {/* 8. Sign-off */}
+    <div class={`${cardBase} bg-orange-500 text-stone-950`} role="group" aria-roledescription="card" aria-label="Behind the numbers">
+      <div class="text-sm font-bold uppercase tracking-widest">Behind the numbers</div>
+      <div class="text-5xl sm:text-6xl font-black leading-none">The story of the year.</div>
+      <div class="text-sm font-bold">Keep scrolling.</div>
+    </div>
+  </div>
+
+  <div class="flex justify-center gap-1.5 mt-3" data-wrapped-dots hidden></div>
+</section>
+
+<style>
+  .wrapped-track { scrollbar-width: thin; scrollbar-color: #44403c transparent; }
+  .wrapped-track:focus-visible { outline: 2px solid #fb923c; outline-offset: 4px; border-radius: 0.75rem; }
+  .wrapped-btn {
+    width: 2rem; height: 2rem; border-radius: 9999px; border: 1px solid #44403c;
+    color: #e7e5e4; font-weight: 700; transition: border-color 0.15s, color 0.15s, opacity 0.15s;
+  }
+  .wrapped-btn:hover:not(:disabled) { border-color: #fb923c; color: #fb923c; }
+  .wrapped-btn:disabled { opacity: 0.3; cursor: default; }
+  .wrapped-dot { width: 0.5rem; height: 0.5rem; border-radius: 9999px; background: #44403c; transition: background 0.2s, width 0.2s; }
+  .wrapped-dot[aria-current='true'] { background: #fb923c; width: 1.25rem; }
+
+  /* Routes draw themselves in, one after another, when the map card shows. */
+  .wrapped-arc { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  :global(.wrapped-js) .wrapped-arc { stroke-dashoffset: 1; }
+  :global(.wrapped-js) .wrapped-card.is-seen .wrapped-arc {
+    animation: wrapped-draw 0.9s ease-out forwards;
+    animation-delay: calc(var(--i) * 45ms);
+  }
+  @keyframes wrapped-draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.wrapped-js) .wrapped-arc { stroke-dashoffset: 0; animation: none !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-wrapped]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-wrapped-track]')!;
+    const cards = [...track.querySelectorAll<HTMLElement>('.wrapped-card')];
+    const prev = root.querySelector<HTMLButtonElement>('[data-wrapped-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-wrapped-next]')!;
+    const count = root.querySelector<HTMLElement>('[data-wrapped-count]')!;
+    const dotsWrap = root.querySelector<HTMLElement>('[data-wrapped-dots]')!;
+    const controls = root.querySelector<HTMLElement>('[data-wrapped-controls]')!;
+    const smooth = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+    root.classList.add('wrapped-js');
+    controls.hidden = false;
+    dotsWrap.hidden = false;
+
+    const dots = cards.map((card, i) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'wrapped-dot';
+      dot.setAttribute('aria-label', `Card ${i + 1}: ${card.getAttribute('aria-label') ?? ''}`);
+      dot.addEventListener('click', () => go(i));
+      dotsWrap.append(dot);
+      return dot;
+    });
+
+    let current = 0;
+    const go = (i: number) => {
+      const target = cards[Math.max(0, Math.min(cards.length - 1, i))];
+      track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: smooth as ScrollBehavior });
+    };
+    const update = (i: number) => {
+      current = i;
+      count.textContent = `${i + 1} / ${cards.length}`;
+      prev.disabled = i === 0;
+      next.disabled = i === cards.length - 1;
+      dots.forEach((d, j) => d.setAttribute('aria-current', String(j === i)));
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-seen');
+          update(cards.indexOf(e.target as HTMLElement));
+        }
+      },
+      { root: track, threshold: 0.6 },
+    );
+    cards.forEach((c) => io.observe(c));
+
+    prev.addEventListener('click', () => go(current - 1));
+    next.addEventListener('click', () => go(current + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
+    });
+    update(0);
+  });
+</script>
