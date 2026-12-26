@@ -1,7 +1,7 @@
 kind: guide
 title: "Securing MCP Tool Access with agentgateway and SPIRE"
 publication: "Dash0 Guides"
-date: 2026-11-03
+date: 2026-12-15
 url: "https://www.dash0.com/guides/safeguard-mcp-tool-access-agentgateway-spire"
 summary: "Give AI agents a SPIFFE identity, enforce tool-level and argument-level authorization with agentgateway, and observe the decisions with OpenTelemetry"
 image: "https://www.dash0.com/_content/guides/safeguard-mcp-tool-access-agentgateway-spire/cover.png"
